@@ -1,0 +1,77 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+void Megjele(int A[], int B[], int C[], int db) {
+    printf("--- b) A haromszoget kepezo szamharmasok ---\n");
+    for (int i = 0; i < db; i++) {
+        if ((A[i] + B[i] > C[i]) && (A[i] + C[i] > B[i]) && (B[i] + C[i] > A[i])) {
+            printf("A: %d, B: %d, C: %d\n", A[i], B[i], C[i]);
+        }
+    }
+    printf("\n");
+}
+
+void MinMax(int A[], int B[], int C[], int db) {
+    double T[40];
+    int elso = 1;
+    int min = -1;
+    int max = -1;
+
+    for (int i = 0; i < db; i++) {
+        if ((A[i] + B[i] > C[i]) && (A[i] + C[i] > B[i]) && (B[i] + C[i] > A[i])) {
+            double s = (double)(A[i] + B[i] + C[i]) / 2.0;
+            T[i] = sqrt(s * (s - A[i]) * (s - B[i]) * (s - C[i]));
+
+            if (elso) {
+                min = i;
+                max = i;
+                elso = 0;
+            } else {
+                if (T[i] < T[min]) {
+                    min = i;
+                }
+                if (T[i] > T[max]) {
+                    max = i;
+                }
+            }
+        }
+    }
+
+    printf("--- c) Legkisebb es legnagyobb teruletu haromszogek ---\n");
+    if (min != -1 && max != -1) {
+        printf("LEGKISEBB területű háromszög:\n");
+        printf("  Oldalak: A=%d, B=%d, C=%d\n", A[min], B[min], C[min]);
+        printf("  T: %.2f\n\n", T[min]);
+
+        printf("LEGNAGYOBB területű háromszög:\n");
+        printf("  Oldalak: A=%d, B=%d, C=%d\n", A[max], B[max], C[max]);
+        printf("  T: %.2f\n", T[max]);
+    } else {
+        printf("Nem található érvényes háromszög a fájlban.\n");
+    }
+}
+
+int main() {
+    int A_oldalak[40];
+    int B_oldalak[40];
+    int C_oldalak[40];
+    
+    FILE* fajl = fopen("Haromszog", "r");
+    if (fajl == NULL) {
+        printf("Hiba: A 'Haromszog' fajl nem talalhato!\n");
+        return 1;
+    }
+
+    int db = 0;
+    while (db < 40 && fscanf(fajl, "%d %d %d", &A_oldalak[db], &B_oldalak[db], &C_oldalak[db]) == 3) {
+        db++;
+    }
+    
+    fclose(fajl);
+
+    Megjele(A_oldalak, B_oldalak, C_oldalak, db);
+    MinMax(A_oldalak, B_oldalak, C_oldalak, db);
+
+    return 0;
+}
